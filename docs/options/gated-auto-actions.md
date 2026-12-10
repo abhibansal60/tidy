@@ -93,7 +93,9 @@ and held out by construction.
 
 **A**, required by default alongside the pooled gate, per #29. Keep tuning on the other two thirds of channels;
 the historical held-out-label limitations above still apply. Add a `tidy trials` command that prints
-`mutate.trials_due` in a separate PR. Consider C only if Tidy gets regular use again.
+`mutate.trials_due` in a separate PR. Consider C only if Tidy gets regular use again. Options for the items still
+open after #43 and #44 (trials, SUBSCRIBE labels, consent per action) are in
+[auto-actions-remaining.md](auto-actions-remaining.md).
 
 ## Mail (outside ADR 0005)
 
