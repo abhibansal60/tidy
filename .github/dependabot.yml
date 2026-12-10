@@ -8,3 +8,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    groups:  # each pair pins the other exactly; a lone bump cannot install
+      httpx2:
+        patterns: ["httpx2", "httpcore2"]
+      pydantic:
+        patterns: ["pydantic", "pydantic-core"]
