@@ -99,7 +99,7 @@ def build_parser():
     mail_triage.add_argument("--html", type=Path, help="Write a self-contained HTML dashboard to this path")
     mail_triage.add_argument("--json", type=Path, help="Write the full run (messages, judgments, proposals, outcomes) as JSON")
     mail_act = commands.add_parser("mail-act", help="Apply held TRASH/SPAM proposals from a saved mail-triage run; dry run unless --execute. ARCHIVE already auto-applies from mail-triage, so it is not included here.")
-    mail_act.add_argument("--run", type=Path, nargs="+", required=True, help="One or more run files written by `mail-triage --json`")
+    mail_act.add_argument("--run", type=Path, nargs="+", required=True, help="One or more run files written by `mail-triage --json`. The newest run_at decides each message. Equally recent files that disagree leave it untouched.")
     mail_act.add_argument("--actions", nargs="+", choices=["TRASH", "SPAM"], default=["TRASH", "SPAM"])
     mail_act.add_argument("--max-calls", type=int, default=1000)
     mail_act.add_argument("--force-reapply", action="store_true", help="Also re-run settled rows in --run: already applied, or skipped because the message was moved or starred since (e.g. after manually restoring a message)")
