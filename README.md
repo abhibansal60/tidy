@@ -95,6 +95,10 @@ tidy mail-act --run run.json                           # preview the Trash/Spam 
 tidy mail-act --run run.json --execute                 # apply them (Trash is recoverable for 30 days)
 ```
 
+With several run files, the newest `run_at` decides each message. If equally recent files (same `run_at`, or both
+without one) disagree on a message, `mail-act` leaves it alone in any argument order, even with `--force-reapply`,
+until a strictly newer run decides it.
+
 `--override-gate` is needed because Tidy cannot yet prove from your own labels that its archiving matches your taste
 ([why](https://github.com/abhibansal60/tidy/blob/main/docs/adr/0005-gated-owner-started-autonomy.md)). Keep it daily with cron:
 

@@ -204,17 +204,25 @@ SETTLED = {"applied", GONE_FROM_INBOX, STARRED_SINCE}
 
 def select_held(docs, actions, force_reapply=False):
     """Rows to apply from one or more `mail-triage --json` run docs. The newest run (by its recorded `run_at`,
-    not argument or glob order) decides each message's action; a message settled in ANY run (applied, or skipped
-    because the owner had moved or starred it) is skipped unless `force_reapply`, so an older file never trashes
-    a message the owner restored, archived, or later moved back to the inbox.
+    not argument or glob order) decides each message's action. If equally recent runs disagree on a message's
+    action (same `run_at`, or both without one), nothing is applied to it, whatever the argument order and even
+    with `force_reapply`. Only a strictly newer run decides it again. A message settled in ANY run (applied, or
+    skipped because the owner had moved or starred it) is skipped unless `force_reapply`, so an older file never
+    trashes a message the owner restored, archived, or later moved back to the inbox.
     Returns the row dicts themselves (not copies), so callers can record outcomes in place."""
-    latest, settled = {}, set()
-    for doc in sorted(docs, key=lambda d: d.get("run_at", "")):
+    latest, at, conflicted, settled = {}, {}, set(), set()
+    for doc in sorted(docs, key=lambda d: d.get("run_at") or ""):
+        run = doc.get("run_at") or ""
         for r in doc["rows"]:
-            latest[r["id"]] = r
+            if at.get(r["id"]) != run:
+                conflicted.discard(r["id"])  # a strictly newer run decides
+            elif latest[r["id"]]["action"] != r["action"]:
+                conflicted.add(r["id"])  # equally recent runs disagree: argument order must not decide
+            latest[r["id"]], at[r["id"]] = r, run
             if r.get("outcome") in SETTLED:
                 settled.add(r["id"])
-    return [r for r in latest.values() if r["action"] in actions and (force_reapply or r["id"] not in settled)]
+    return [r for r in latest.values() if r["action"] in actions and r["id"] not in conflicted
+            and (force_reapply or r["id"] not in settled)]
 
 
 def recheck(api, pairs):
